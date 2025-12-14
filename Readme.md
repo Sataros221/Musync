@@ -10,7 +10,7 @@ The phone provides internet via **hotspot**, and the **connection is initiated f
 
 Android hotspot **blocks incoming connections to the phone**, but allows **outgoing connections**.
 
-> [!Warning] Using SSH
+> [!WARNING] > **Using SSH**
 > Connection attempts from the PC are blocked when using the phone’s hotspot due to Android’s hotspot firewall.
 
 So this is the right approach:
@@ -57,9 +57,9 @@ Test the connection:
 ssh localhost
 ```
 
-> [!Notice] Authentication
-> If ask for a password (it should) you have to use your Windows Account password;
-> I couldn't using but in the next section has a workaround
+> [!NOTE] > **Authentication**
+> If it asks for a password, use your Windows account password.
+> If that doesn't work, the next section includes a key-based workaround.
 
 ---
 
@@ -230,7 +230,7 @@ rsync -av --delete \
   <windows_user>@192.168.57.195:/c/Users/<windows_user>/Music/
 ```
 
-> [!Warning] Command not recognized on Windows
+> [!WARNING] > **Command not recognized on Windows**
 > Windows doesn't have rsync by default, you must to install it using something like [MSYS2](https://www.msys2.org) and running
 >
 > ```bash
@@ -242,7 +242,7 @@ rsync -av --delete \
 > And add the route to the path:
 >
 > ```powershell
-> setx /M PATH "%PATH%;C:\msys64\usr\bin
+> setx /M PATH "%PATH%;C:\msys64\usr\bin"
 > ```
 
 ### Flags Explained
@@ -265,43 +265,44 @@ rsync -av --delete \
 
 ---
 
-### 11.1 Run the Android Sync (Termux)
+## 11. Scripts in This Repo
 
-> [!Hint] Filesystem Routes
-> All the routes in this are example and are using the MSYS2 path format
+This repo includes two helper scripts:
+
+- `sync_music.sh` (run on Android / Termux)
+
+  - Builds a SHA-256 index for the phone library.
+  - Uses a local cache (`size + mtime`) to avoid re-hashing unchanged files.
+  - Syncs files to the PC with `rsync`, then uploads `musica.sha256` into `.index/` on the destination.
+
+- `Verify-Music.psm1` (run on Windows / PowerShell)
+  - Verifies the files on the PC against `.index\musica.sha256`.
+  - Writes a timestamped snapshot of current hashes into `.snapshots\`.
+
+### 11.1 Run the Android sync (Termux)
+
+> [!TIP] > **Filesystem paths (MSYS2/Cygwin vs Windows)**
+> The example destinations use MSYS2-style paths like `/d/Music`.
 
 From Termux, in the folder where `sync_music.sh` lives:
 
 ```bash
-
 chmod +x ./sync_music.sh
 
-
-
-# Required (example):
-
+# Required (example)
 DST="<windows_user>@<pc_ip>:/d/Music" \
-
-  SRC="/storage/emulated/0/Music" \
-
-  ./sync_music.sh
-
+  SRC="/storage/emulated/0/Music" \
+  ./sync_music.sh
 ```
 
 Useful options:
 
 ```bash
-
 # Show progress every 50 files
-
 DST="<windows_user>@<pc_ip>:/d/Music" PROGRESS_EVERY=50 ./sync_music.sh
 
-
-
 # Print cache-hit lines (very verbose)
-
 DST="<windows_user>@<pc_ip>:/d/Music" DEBUG=1 ./sync_music.sh
-
 ```
 
 Notes:
@@ -317,35 +318,18 @@ Notes:
 In PowerShell, from the repo folder:
 
 ```powershell
-
 Import-Module .\Verify-Music.psm1 -Force
-
-
-
 # Default base path is your Windows "Music" folder
-
 Invoke-VerifyMusic
-
-
-
 # Or specify the destination folder explicitly
-
 Invoke-VerifyMusic -PathBase 'D:\Music'
-
 ```
 
 Telemetry options:
 
 ```powershell
-
 # Print a progress line every 50 entries
-
 Invoke-VerifyMusic -PathBase 'D:\Music' -ProgressEvery 50
-
-
-
 # Print OK lines too (very verbose)
-
 Invoke-VerifyMusic -PathBase 'D:\Music' -Details
-
 ```
