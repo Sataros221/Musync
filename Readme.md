@@ -10,7 +10,8 @@ The phone provides internet via **hotspot**, and the **connection is initiated f
 
 Android hotspot **blocks incoming connections to the phone**, but allows **outgoing connections**.
 
-> [!WARNING] > **Using SSH**
+> [!WARNING]
+> **Using SSH**
 > Connection attempts from the PC are blocked when using the phone’s hotspot due to Android’s hotspot firewall.
 
 So this is the right approach:
@@ -57,7 +58,8 @@ Test the connection:
 ssh localhost
 ```
 
-> [!NOTE] > **Authentication**
+> [!NOTE]
+> **Authentication**
 > If it asks for a password, use your Windows account password.
 > If that doesn't work, the next section includes a key-based workaround.
 
@@ -230,7 +232,8 @@ rsync -av --delete \
   <windows_user>@192.168.57.195:/c/Users/<windows_user>/Music/
 ```
 
-> [!WARNING] > **Command not recognized on Windows**
+> [!WARNING]
+> **Command not recognized on Windows**
 > Windows doesn't have rsync by default, you must to install it using something like [MSYS2](https://www.msys2.org) and running
 >
 > ```bash
@@ -281,7 +284,8 @@ This repo includes two helper scripts:
 
 ### 11.1 Run the Android sync (Termux)
 
-> [!TIP] > **Filesystem paths (MSYS2/Cygwin vs Windows)**
+> [!TIP]
+> **Filesystem paths (MSYS2/Cygwin vs Windows)**
 > The example destinations use MSYS2-style paths like `/d/Music`.
 
 From Termux, in the folder where `sync_music.sh` lives:
